@@ -725,6 +725,7 @@
         if (token !== playToken) return;
         npCard.classList.remove("q-swap");
         lyrBox.classList.remove("q-swap");
+        document.getElementById("lyricsArea").scrollTop = 0;
       });
 
       if (!cached) {
@@ -1060,10 +1061,19 @@
     if (audioEl.duration) document.getElementById("seekBar").value = (audioEl.currentTime/audioEl.duration)*100;
   });
 
-  async function onLyricsFile(e) { const f = e.target.files?.[0]; if (f) setLyrics(await f.text(), f.name); }
+  async function onLyricsFile(e) {
+    const f = e.target.files?.[0];
+    if (f) {
+      setLyrics(await f.text(), f.name);
+      e.target.value = "";
+    }
+  }
   function setLyrics(txt, src) {
+    const area = document.getElementById("lyricsArea");
     const clean = (txt || "").trim();
-    document.getElementById("lyricsArea").innerHTML = clean ? esc(clean) : `<div class="lyrics-empty">${esc(src || "Текст отсутствует")}</div>`;
+    area.innerHTML = clean ? esc(clean) : `<div class="lyrics-empty">${esc(src || "Текст отсутствует")}</div>`;
+    area.scrollTop = 0;
+    requestAnimationFrame(() => { area.scrollTop = 0; });
   }
 
   document.addEventListener("keydown", (e) => {
