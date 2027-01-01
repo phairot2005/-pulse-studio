@@ -61,7 +61,7 @@
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn-ok { background: var(--ok); color: #052e16; }
 
-    .now-playing { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 13px; margin-bottom: 12px; display: grid; grid-template-columns: 86px 1fr; gap: 12px; align-items: start; }
+    .now-playing { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 13px; margin-bottom: 10px; display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px; align-items: start; }
     .cover-box { position: relative; width: 86px; height: 86px; border-radius: 14px; background: #11182c; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--muted); flex-shrink: 0; }
     .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 120ms ease; }
     .np-body { min-width: 0; }
@@ -72,19 +72,25 @@
     .more-btn:disabled { opacity: 0.35; pointer-events: none; }
     .track-title { font-size: 1.06rem; font-weight: 900; overflow-wrap: anywhere; }
     .track-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-    .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 10px; margin-top: 8px; font-size: 0.73rem; color: var(--muted); }
-    .meta-item { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; margin-top: 8px; font-size: 0.73rem; color: var(--muted); }
+    .meta-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .meta-item b { color: var(--text); font-weight: 700; }
+
+    .mini-lyrics-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 11px 13px; margin-bottom: 12px; }
+    .mini-lyrics-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 0.76rem; font-weight: 800; color: var(--muted); }
+    .mini-lyrics-body { max-height: 120px; overflow-y: auto; font-size: 0.84rem; line-height: 1.6; white-space: pre-wrap; color: var(--text); user-select: text; }
+    .mini-lyrics-empty { color: var(--muted); font-size: 0.78rem; text-align: center; padding: 10px 4px; }
 
     .seek-times { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
     input[type="range"].h-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: var(--track); outline: none; cursor: pointer; }
     input[type="range"].h-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--card); }
 
-    .transport { display: flex; align-items: center; justify-content: center; gap: 18px; margin-top: 14px; }
-    .step-btn { width: 46px; height: 46px; border-radius: 99px; border: 1px solid var(--line); background: var(--card-2); color: var(--text); font-size: 1rem; font-weight: 900; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .transport { width: 100%; display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 14px; }
+    .step-btn { width: 48px; height: 48px; padding: 0; border-radius: 99px; border: 1px solid var(--line); background: var(--card-2); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-btn svg { width: 18px; height: 18px; fill: currentColor; display: block; }
     .step-btn:disabled { opacity: 0.35; pointer-events: none; }
-    .play-btn { width: 62px; height: 62px; border-radius: 99px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-    .play-btn svg { width: 24px; height: 24px; fill: currentColor; }
+    .play-btn { width: 64px; height: 64px; padding: 0; border-radius: 99px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .play-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 
     .presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
     .preset { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 7px 4px; color: var(--text); cursor: pointer; text-align: center; }
@@ -172,16 +178,30 @@
       </div>
     </div>
 
+    <div class="mini-lyrics-box">
+      <div class="mini-lyrics-head">
+        <span>Lyrics</span>
+        <button class="pill" type="button" style="padding:3px 9px;font-size:0.7rem" onclick="document.getElementById('lyricsInput').click()">+ LRC/TXT</button>
+      </div>
+      <div class="mini-lyrics-body" id="miniLyricsArea">
+        <div class="mini-lyrics-empty">Текст отсутствует</div>
+      </div>
+    </div>
+
     <audio id="audioEl" preload="metadata"></audio>
     <div class="seek-times"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
     <input type="range" class="h-slider" id="seekBar" min="0" max="100" value="0" step="0.1" oninput="onSeek(this.value)" />
 
     <div class="transport">
-      <button class="step-btn" id="prevBtn" onclick="stepTrack(-1)" title="Предыдущий трек" disabled>⏮</button>
+      <button class="step-btn" id="prevBtn" onclick="stepTrack(-1)" title="Предыдущий трек" disabled>
+        <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+      </button>
       <button class="play-btn" id="playBtn" onclick="togglePlay()">
         <svg id="playIcon" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10.5-6.5-10.5-6.5z"/></svg>
       </button>
-      <button class="step-btn" id="nextBtn" onclick="stepTrack(1)" title="Следующий трек" disabled>⏭</button>
+      <button class="step-btn" id="nextBtn" onclick="stepTrack(1)" title="Следующий трек" disabled>
+        <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+      </button>
     </div>
   </section>
 
@@ -840,10 +860,13 @@
 
   async function onLyricsFile(e) {
     const f = e.target.files?.[0]; if (!f) return;
-    setLyrics(await f.text(), f.name); switchTab("lyrics");
+    setLyrics(await f.text(), f.name);
   }
   function setLyrics(txt, src) {
-    document.getElementById("lyricsArea").innerHTML = txt.trim() ? esc(txt.trim()) : `<div class="lyrics-empty">${esc(src)} — нажмите «+ LRC/TXT»</div>`;
+    const clean = (txt || "").trim();
+    const emptyHtml = `<div class="lyrics-empty">${esc(src || "Текст отсутствует")}</div>`;
+    document.getElementById("lyricsArea").innerHTML = clean ? esc(clean) : emptyHtml;
+    document.getElementById("miniLyricsArea").innerHTML = clean ? esc(clean) : '<div class="mini-lyrics-empty">Текст отсутствует</div>';
   }
 
   if ("serviceWorker" in navigator) {
