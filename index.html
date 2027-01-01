@@ -157,6 +157,7 @@
       transition: opacity 130ms var(--steady-ease), transform 130ms var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
     .cover-box { position: relative; width: 76px; height: 76px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); flex-shrink: 0; }
+    .cover-box.boot-hide-note .cover-note { opacity: 0; }
     .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .np-body { min-width: 0; text-align: left; }
     .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.69rem; color: var(--muted); margin-bottom: 3px; }
@@ -295,7 +296,7 @@
       <div class="sync-card">
         <div class="sync-info">
           <div class="sync-title">Офлайн-файлы</div>
-          <div class="sync-status" id="syncStatus">Загрузите треки или синхронизируйте</div>
+          <div class="sync-status" id="syncStatus">Загрузка...</div>
         </div>
         <div class="sync-actions">
           <input type="file" id="uploadPackInput" multiple accept="audio/*" hidden onchange="uploadLocalSongs(this.files)" />
@@ -312,7 +313,7 @@
           <button class="pill" type="button" style="padding:2px 8px;font-size:0.68rem" onclick="document.getElementById('lyricsInput').click()">+ LRC/TXT</button>
         </div>
         <div class="lyrics-body" id="lyricsArea">
-          <div class="lyrics-empty">Текст отсутствует</div>
+          <div class="lyrics-empty">Загрузка...</div>
         </div>
       </div>
 
@@ -323,22 +324,22 @@
       </div>
 
       <div class="now-playing" id="nowPlayingCard">
-        <div class="cover-box" id="coverBox"><span class="cover-note">♪</span></div>
+        <div class="cover-box boot-hide-note" id="coverBox"><span class="cover-note">♪</span></div>
         <div class="np-body">
           <div class="badge-row">
-            <span class="fmt-tag" id="fmtTag">ГОТОВО</span>
+            <span class="fmt-tag" id="fmtTag">...</span>
             <div class="badge-right">
-              <span id="sizeTag">0 МБ</span>
+              <span id="sizeTag">-</span>
               <button class="more-btn" id="metaMoreBtn" type="button" onclick="openTrackInfo()" title="Подробности" disabled>⋮</button>
             </div>
           </div>
-          <div class="track-title" id="trackTitle">Файл не выбран</div>
+          <div class="track-title" id="trackTitle">Загрузка...</div>
           <div class="track-sub" id="trackSub">Исполнитель: -</div>
           <div class="meta-grid">
             <div class="meta-item">Альбом: <b id="metaAlbum">-</b></div>
             <div class="meta-item">Жанр: <b id="metaGenre">-</b></div>
             <div class="meta-item">Год: <b id="metaYear">-</b></div>
-            <div class="meta-item">Очередь: <b id="metaQueue">0/0</b></div>
+            <div class="meta-item">Очередь: <b id="metaQueue">...</b></div>
           </div>
         </div>
       </div>
@@ -753,7 +754,7 @@
         document.getElementById("fmtTag").textContent = ext;
         document.getElementById("sizeTag").textContent = `${(file.size / 1048576).toFixed(1)} МБ`;
         document.getElementById("trackTitle").textContent = file.name.replace(/\.[^.]+$/, "");
-        document.getElementById("trackSub").textContent = "Чтение тегов...";
+        document.getElementById("trackSub").textContent = "Загрузка...";
         document.getElementById("metaAlbum").textContent = "-";
         document.getElementById("metaGenre").textContent = "-";
         document.getElementById("metaYear").textContent = "-";
@@ -846,6 +847,7 @@
   function setCover(key, blob) {
     const seq = ++coverSeq;
     const box = document.getElementById("coverBox");
+    box.classList.remove("boot-hide-note");
 
     if (!blob) {
       box.querySelectorAll("img").forEach(el => el.remove());
@@ -1004,6 +1006,12 @@
       }
       return;
     }
+    document.getElementById("coverBox").classList.remove("boot-hide-note");
+    document.getElementById("fmtTag").textContent = "ГОТОВО";
+    document.getElementById("sizeTag").textContent = "0 МБ";
+    document.getElementById("trackTitle").textContent = "Файл не выбран";
+    document.getElementById("metaQueue").textContent = "0/0";
+    setLyrics("", "Текст отсутствует");
     setSyncUi("Загрузите треки или синхронизируйте", "Синхр.", false);
   }
 
