@@ -17,37 +17,37 @@
       --text: #0f172a; --muted: #475569; --accent: #6d4aff; --accent-2: #0284c7; --track: #cbd5e1;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; display: flex; justify-content: center; min-height: 100dvh; }
-    .wrap { width: 100%; max-width: 660px; display: flex; flex-direction: column; gap: 12px; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 10px 12px; display: flex; justify-content: center; min-height: 100dvh; }
+    .wrap { width: 100%; max-width: 660px; display: flex; flex-direction: column; gap: 8px; }
 
-    .top { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .brand-wrap { display: flex; align-items: center; gap: 10px; }
-    .logo-dot { width: 10px; height: 10px; border-radius: 99px; background: linear-gradient(135deg, var(--accent-2), var(--accent)); box-shadow: 0 0 12px var(--accent-2); }
-    .brand { font-weight: 900; font-size: 0.98rem; }
+    .top { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 8px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .brand-wrap { display: flex; align-items: center; gap: 8px; }
+    .logo-dot { width: 9px; height: 9px; border-radius: 99px; background: linear-gradient(135deg, var(--accent-2), var(--accent)); box-shadow: 0 0 10px var(--accent-2); }
+    .brand { font-weight: 900; font-size: 0.94rem; }
     .top-actions { display: flex; gap: 6px; }
-    .pill { background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 99px; padding: 6px 11px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
+    .pill { background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 99px; padding: 5px 10px; font-size: 0.72rem; font-weight: 800; cursor: pointer; }
     .pill.on { border-color: var(--accent-2); color: var(--accent-2); background: rgba(56,189,248,0.12); }
 
-    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 5px; }
-    .tab { border: none; background: transparent; color: var(--muted); font-weight: 800; font-size: 0.82rem; padding: 9px 6px; border-radius: 12px; cursor: pointer; }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 5px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 4px; }
+    .tab { border: none; background: transparent; color: var(--muted); font-weight: 800; font-size: 0.8rem; padding: 7px 6px; border-radius: 10px; cursor: pointer; }
     .tab.active { background: var(--card-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 15px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 11px 12px; }
     .hidden { display: none !important; }
 
     .sync-card {
-      background: var(--card-2); border: 1px solid var(--line); border-radius: 16px;
-      padding: 11px 14px; margin-bottom: 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 13px;
+      padding: 8px 11px; margin-bottom: 8px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
       flex-wrap: wrap;
     }
-    .sync-info { flex: 1; min-width: 170px; }
-    .sync-title { font-weight: 800; font-size: 0.86rem; }
-    .sync-status { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
-    .sync-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+    .sync-info { flex: 1; min-width: 130px; }
+    .sync-title { font-weight: 800; font-size: 0.8rem; line-height: 1.2; }
+    .sync-status { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
+    .sync-actions { display: flex; gap: 5px; flex-wrap: nowrap; }
     .sync-btn {
       background: var(--accent-2); color: #082f49; border: none;
-      border-radius: 11px; padding: 8px 13px; font-weight: 900; font-size: 0.82rem;
+      border-radius: 9px; padding: 6px 10px; font-weight: 900; font-size: 0.74rem;
       cursor: pointer; white-space: nowrap;
       transition: transform 0.15s ease, opacity 0.15s ease;
     }
@@ -57,40 +57,40 @@
     .sync-btn:active { transform: scale(0.96); }
     .sync-btn:disabled { opacity: 0.6; pointer-events: none; }
 
-    .btn { border: none; border-radius: 13px; padding: 10px 12px; font-weight: 800; font-size: 0.82rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn { border: none; border-radius: 12px; padding: 9px 11px; font-weight: 800; font-size: 0.8rem; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn-ok { background: var(--ok); color: #052e16; }
 
-    .lyrics-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
-    .lyrics-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800; color: var(--muted); }
-    .lyrics-body { max-height: 220px; overflow-y: auto; font-size: 0.9rem; line-height: 1.68; white-space: pre-wrap; color: var(--text); user-select: text; }
-    .lyrics-empty { color: var(--muted); font-size: 0.82rem; text-align: center; padding: 24px 8px; }
+    .lyrics-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 9px 12px; margin-bottom: 8px; }
+    .lyrics-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 5px; font-size: 0.76rem; font-weight: 800; color: var(--muted); }
+    .lyrics-body { height: clamp(118px, 21dvh, 178px); overflow-y: auto; font-size: 0.84rem; line-height: 1.52; white-space: pre-wrap; color: var(--text); user-select: text; }
+    .lyrics-empty { color: var(--muted); font-size: 0.78rem; text-align: center; padding: 26px 8px; }
 
-    .seek-times { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
-    input[type="range"].h-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: var(--track); outline: none; cursor: pointer; }
-    input[type="range"].h-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--card); }
+    .seek-times { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 4px; }
+    input[type="range"].h-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 99px; background: var(--track); outline: none; cursor: pointer; }
+    input[type="range"].h-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--card); }
 
-    .now-playing { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 13px; margin-top: 12px; display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px; align-items: start; }
-    .cover-box { position: relative; width: 86px; height: 86px; border-radius: 14px; background: #11182c; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--muted); flex-shrink: 0; }
+    .now-playing { background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 11px; margin-top: 8px; display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: center; }
+    .cover-box { position: relative; width: 72px; height: 72px; border-radius: 12px; background: #11182c; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); flex-shrink: 0; }
     .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 120ms ease; }
     .np-body { min-width: 0; }
-    .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.72rem; color: var(--muted); margin-bottom: 5px; }
-    .badge-right { display: flex; align-items: center; gap: 6px; }
-    .fmt-tag { color: var(--accent-2); background: rgba(56,189,248,0.12); padding: 2px 8px; border-radius: 99px; font-weight: 800; }
-    .more-btn { width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 0.95rem; font-weight: 900; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+    .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.69rem; color: var(--muted); margin-bottom: 3px; }
+    .badge-right { display: flex; align-items: center; gap: 5px; }
+    .fmt-tag { color: var(--accent-2); background: rgba(56,189,248,0.12); padding: 1px 7px; border-radius: 99px; font-weight: 800; }
+    .more-btn { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--line); background: var(--card); color: var(--text); font-size: 0.9rem; font-weight: 900; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
     .more-btn:disabled { opacity: 0.35; pointer-events: none; }
-    .track-title { font-size: 1.06rem; font-weight: 900; overflow-wrap: anywhere; }
-    .track-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; overflow-wrap: anywhere; }
-    .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; margin-top: 8px; font-size: 0.73rem; color: var(--muted); }
+    .track-title { font-size: 0.98rem; font-weight: 900; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .track-sub { font-size: 0.75rem; color: var(--muted); margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 8px; margin-top: 5px; font-size: 0.69rem; color: var(--muted); }
     .meta-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .meta-item b { color: var(--text); font-weight: 700; }
 
-    .transport { width: 100%; display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 14px; }
-    .step-btn { width: 48px; height: 48px; padding: 0; border-radius: 99px; border: 1px solid var(--line); background: var(--card-2); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .step-btn svg { width: 18px; height: 18px; fill: currentColor; display: block; }
+    .transport { width: 100%; display: flex; align-items: center; justify-content: center; gap: 20px; margin-top: 10px; }
+    .step-btn { width: 44px; height: 44px; padding: 0; border-radius: 99px; border: 1px solid var(--line); background: var(--card-2); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-btn svg { width: 17px; height: 17px; fill: currentColor; display: block; }
     .step-btn:disabled { opacity: 0.35; pointer-events: none; }
-    .play-btn { width: 64px; height: 64px; padding: 0; border-radius: 99px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
-    .play-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
+    .play-btn { width: 58px; height: 58px; padding: 0; border-radius: 99px; border: none; background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: #fff; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .play-btn svg { width: 22px; height: 22px; fill: currentColor; display: block; }
 
     .presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 8px; }
     .preset { background: var(--card-2); border: 1px solid var(--line); border-radius: 12px; padding: 7px 4px; color: var(--text); cursor: pointer; text-align: center; }
@@ -141,8 +141,8 @@
   <section class="card" id="tab-player">
     <div class="sync-card">
       <div class="sync-info">
-        <div class="sync-title">Обновление и офлайн-файлы</div>
-        <div class="sync-status" id="syncStatus">Загрузите треки на устройство или синхронизируйте</div>
+        <div class="sync-title">Офлайн-файлы</div>
+        <div class="sync-status" id="syncStatus">Загрузите треки или синхронизируйте</div>
       </div>
       <div class="sync-actions">
         <input type="file" id="uploadPackInput" multiple accept="audio/*" hidden onchange="uploadLocalSongs(this.files)" />
@@ -156,7 +156,7 @@
       <div class="lyrics-head">
         <span>Lyrics</span>
         <input type="file" id="lyricsInput" accept=".lrc,.txt" class="hidden" onchange="onLyricsFile(event)" />
-        <button class="pill" type="button" style="padding:3px 9px;font-size:0.7rem" onclick="document.getElementById('lyricsInput').click()">+ LRC/TXT</button>
+        <button class="pill" type="button" style="padding:2px 8px;font-size:0.68rem" onclick="document.getElementById('lyricsInput').click()">+ LRC/TXT</button>
       </div>
       <div class="lyrics-body" id="lyricsArea">
         <div class="lyrics-empty">Текст отсутствует</div>
@@ -267,7 +267,6 @@
 
   function clampSub(v) { return Math.max(-18, Math.min(0, Number(v))); }
 
-  /* ===== IndexedDB ===== */
   function baseFileName(path) {
     if (!path) return "";
     return path.split("/").pop().split("?")[0].toLowerCase();
@@ -338,18 +337,9 @@
     document.getElementById("queueSheet").classList.remove("hidden");
   }
 
-  function closeQueueSheet() {
-    document.getElementById("queueSheet").classList.add("hidden");
-  }
-
-  function onQueueBackdrop(e) {
-    if (e.target === e.currentTarget) closeQueueSheet();
-  }
-
-  function selectFromQueue(idx) {
-    closeQueueSheet();
-    playQueueIndex(idx, true);
-  }
+  function closeQueueSheet() { document.getElementById("queueSheet").classList.add("hidden"); }
+  function onQueueBackdrop(e) { if (e.target === e.currentTarget) closeQueueSheet(); }
+  function selectFromQueue(idx) { closeQueueSheet(); playQueueIndex(idx, true); }
 
   async function uploadLocalSongs(fileList) {
     if (!fileList || !fileList.length) return;
@@ -365,7 +355,7 @@
       else playlist.push({ key, file });
       saved++;
     }
-    setSyncUi(`В памяти: ${playlist.length} файлов (+${saved})`, "Синхр.", false);
+    setSyncUi(`В памяти: ${playlist.length} (+${saved})`, "Синхр.", false);
     document.getElementById("uploadPackInput").value = "";
     const targetIdx = curIdx >= 0 ? curIdx : 0;
     renderQueueControls();
@@ -478,25 +468,16 @@
     document.getElementById("infoSheet").classList.remove("hidden");
   }
 
-  function closeTrackInfo() {
-    document.getElementById("infoSheet").classList.add("hidden");
-  }
-
-  function onSheetBackdrop(e) {
-    if (e.target === e.currentTarget) closeTrackInfo();
-  }
+  function closeTrackInfo() { document.getElementById("infoSheet").classList.add("hidden"); }
+  function onSheetBackdrop(e) { if (e.target === e.currentTarget) closeTrackInfo(); }
 
   async function copyTrackInfo() {
     const entries = getInfoEntries();
     if (!entries.length) return;
     const text = entries.map(([k, v]) => `${k}: ${v}`).join("\n");
     const btn = document.getElementById("copyInfoBtn");
-    try {
-      await navigator.clipboard.writeText(text);
-      btn.textContent = "Скопировано";
-    } catch {
-      btn.textContent = "Не удалось";
-    }
+    try { await navigator.clipboard.writeText(text); btn.textContent = "Скопировано"; }
+    catch { btn.textContent = "Не удалось"; }
   }
 
   function setCover(blob) {
@@ -543,7 +524,6 @@
     box.appendChild(nextImg);
   }
 
-  /* ===== Metadata parsers ===== */
   function decodeText(b, enc) {
     if (!b || !b.length) return "";
     try {
@@ -642,7 +622,6 @@
     return out;
   }
 
-  /* ===== Service Worker Sync ===== */
   function setSyncUi(text, btnText, disabled) {
     const btn = document.getElementById("syncOfflineBtn");
     const statusEl = document.getElementById("syncStatus");
@@ -663,33 +642,25 @@
       if (!raw) return;
       const meta = JSON.parse(raw);
       if (typeof meta.done === "number" && meta.total > 0) {
-        setSyncUi(`Офлайн готово: ${meta.done} файлов`, "Синхр.", false);
+        setSyncUi(`Офлайн готово: ${meta.done}`, "Синхр.", false);
       }
     } catch (_) {}
   }
 
   async function syncOfflinePack() {
-    if (!("serviceWorker" in navigator)) {
-      setSyncUi("Service Worker не поддерживается", "Синхр.", false);
-      return;
-    }
-    if (!navigator.onLine) {
-      renderSavedSyncMeta();
-      return;
-    }
+    if (!("serviceWorker" in navigator)) { setSyncUi("SW не поддерживается", "Синхр.", false); return; }
+    if (!navigator.onLine) { renderSavedSyncMeta(); return; }
     clearTimeout(syncTimeoutId);
     setSyncUi("Синхронизация...", "Идёт...", true);
     try {
       const reg = await navigator.serviceWorker.ready;
       const worker = reg.active || reg.waiting || reg.installing;
       if (!worker) throw new Error("no worker");
-      syncTimeoutId = setTimeout(() => {
-        setSyncUi("Синхронизировано частично", "Синхр.", false);
-      }, 12000);
+      syncTimeoutId = setTimeout(() => setSyncUi("Частично готово", "Синхр.", false), 12000);
       worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: ["./", "./index.html", "./manifest.json", "./sw.js"] });
     } catch (_) {
       clearTimeout(syncTimeoutId);
-      setSyncUi("Ошибка синхронизации", "Синхр.", false);
+      setSyncUi("Ошибка синхр.", "Синхр.", false);
     }
   }
 
@@ -700,12 +671,11 @@
       const total = Number(event.data.total) || 0;
       if (done > 0) {
         localStorage.setItem(SYNC_META_KEY, JSON.stringify({ done, total, ts: Date.now() }));
-        setSyncUi(`Офлайн готово: ${done} файлов`, "Синхр.", false);
+        setSyncUi(`Офлайн готово: ${done}`, "Синхр.", false);
       }
     }
   });
 
-  /* ===== EQ & Player ===== */
   function loadState() {
     try {
       const r = JSON.parse(localStorage.getItem(KEY) || "{}");
