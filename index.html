@@ -11,7 +11,7 @@
       --bg: #090d1a; --card: #11182c; --card-2: #18223d; --line: rgba(148,163,184,0.16);
       --text: #f8fafc; --muted: #8b9bb4; --accent: #7c5cff; --accent-2: #38bdf8;
       --ok: #22c55e; --track: #263354;
-      --flow-ms: 220ms;
+      --flow-ms: 180ms;
       --duo-ease: cubic-bezier(0.22, 1, 0.36, 1);
       --steady-ease: cubic-bezier(0.25, 0.25, 0.75, 0.75);
     }
@@ -128,9 +128,9 @@
       background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
       padding: 11px 12px; margin-bottom: 0; flex: 1 1 0; min-height: 0; overflow: hidden;
       display: flex; flex-direction: column;
-      transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
+      transition: opacity 130ms var(--steady-ease), transform 130ms var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
-    .lyrics-box.q-swap, .now-playing.q-swap { opacity: 0; transform: scale(0.97); }
+    .lyrics-box.q-swap, .now-playing.q-swap { opacity: 0.32; transform: scale(0.985); }
     .lyrics-head {
       position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
       margin-bottom: 6px; min-height: 22px; font-size: 0.76rem; font-weight: 800; color: var(--muted);
@@ -154,7 +154,7 @@
       background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
       padding: 11px 12px; flex-shrink: 0;
       display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 11px; align-items: center;
-      transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
+      transition: opacity 130ms var(--steady-ease), transform 130ms var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
     .cover-box { position: relative; width: 76px; height: 76px; border-radius: 12px; background: #11182c; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); flex-shrink: 0; }
     .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -400,7 +400,7 @@
   const FREQS = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000];
   const HZ = ["32", "64", "125", "250", "500", "1k", "2k", "4k", "8k", "16k"];
   const N = FREQS.length;
-  const FLOW_MS = 220;
+  const FLOW_MS = 180;
   const KEY = "pulse_studio_10b_ultra_v1";
   const SYNC_META_KEY = "pulse_studio_last_sync_v1";
   const MEDIA_DB_NAME = "pulse_studio_media_v1";
@@ -421,6 +421,7 @@
   let viewTimer = null;
   let activeFinish = null;
   let swapTimer = null;
+  let stepCooldownTimer = null;
   let syncTimeoutId = null;
   let sheetCloseTimer = null;
   let elasticCleanup = null;
@@ -429,6 +430,7 @@
   let playlist = [];
   let curIdx = -1;
   let playToken = 0;
+  let isStepping = false;
   const metaCache = new Map();
   let audioCtx = null, eqFilters = [], gainNode = null, objUrl = null, coverUrl = null;
   const audioEl = document.getElementById("audioEl");
@@ -678,17 +680,26 @@
     const lyrBox = document.getElementById("lyricsBox");
 
     clearTimeout(swapTimer);
-    if (isSwitch) { npCard.classList.add("q-swap"); lyrBox.classList.add("q-swap"); }
+    if (isSwitch) {
+      npCard.classList.add("q-swap");
+      lyrBox.classList.add("q-swap");
+    }
 
     const runSwap = async () => {
+      if (token !== playToken) return;
       renderQueueControls();
       document.getElementById("curTime").textContent = "0:00";
       document.getElementById("durTime").textContent = "0:00";
       document.getElementById("seekBar").value = 0;
 
-      if (objUrl) URL.revokeObjectURL(objUrl);
-      objUrl = URL.createObjectURL(file);
-      audioEl.src = objUrl;
+      const nextUrl = URL.createObjectURL(file);
+      audioEl.pause();
+      audioEl.src = nextUrl;
+      if (objUrl && objUrl !== nextUrl) {
+        const oldUrl = objUrl;
+        setTimeout(() => URL.revokeObjectURL(oldUrl), 300);
+      }
+      objUrl = nextUrl;
 
       const cached = metaCache.get(key);
       if (cached) {
@@ -710,7 +721,11 @@
         audioEl.play().catch(() => {});
       }
 
-      requestAnimationFrame(() => { npCard.classList.remove("q-swap"); lyrBox.classList.remove("q-swap"); });
+      requestAnimationFrame(() => {
+        if (token !== playToken) return;
+        npCard.classList.remove("q-swap");
+        lyrBox.classList.remove("q-swap");
+      });
 
       if (!cached) {
         try {
@@ -724,12 +739,24 @@
       }
     };
 
-    if (isSwitch) swapTimer = setTimeout(runSwap, FLOW_MS);
-    else runSwap();
+    if (isSwitch) {
+      swapTimer = setTimeout(runSwap, 90);
+      setTimeout(() => {
+        if (token === playToken && (npCard.classList.contains("q-swap") || lyrBox.classList.contains("q-swap"))) {
+          runSwap();
+        }
+      }, 260);
+    } else {
+      runSwap();
+    }
   }
 
   function stepTrack(delta) {
     if (playlist.length <= 1) return;
+    if (isStepping) return;
+    isStepping = true;
+    clearTimeout(stepCooldownTimer);
+    stepCooldownTimer = setTimeout(() => { isStepping = false; }, 110);
     playQueueIndex((curIdx + delta + playlist.length) % playlist.length, !audioEl.paused);
   }
 
@@ -771,7 +798,8 @@
   function setCover(blob) {
     const box = document.getElementById("coverBox");
     if (coverUrl) {
-      URL.revokeObjectURL(coverUrl);
+      const oldCover = coverUrl;
+      setTimeout(() => URL.revokeObjectURL(oldCover), 300);
       coverUrl = null;
     }
     box.innerHTML = "♪";
