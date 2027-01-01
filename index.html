@@ -157,7 +157,7 @@
       transition: opacity 130ms var(--steady-ease), transform 130ms var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
     .cover-box { position: relative; width: 76px; height: 76px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); flex-shrink: 0; }
-    .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 2; }
     .np-body { min-width: 0; text-align: left; }
     .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.69rem; color: var(--muted); margin-bottom: 3px; }
     .badge-right { display: flex; align-items: center; gap: 5px; }
@@ -224,11 +224,11 @@
 
     .picker-backdrop {
       position: fixed; inset: 0; z-index: 20000; isolation: isolate;
-      background: rgba(2, 6, 23, 0.78); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
+      background: rgba(2, 6, 23, 0.88);
       display: flex; align-items: flex-end; justify-content: center; padding: 12px;
       overscroll-behavior: none; touch-action: none;
       opacity: 0; pointer-events: none;
-      transition: opacity 220ms var(--steady-ease);
+      transition: opacity 200ms var(--steady-ease);
     }
     .picker-backdrop.is-open { opacity: 1; pointer-events: auto; }
     .picker-sheet {
@@ -238,7 +238,7 @@
       touch-action: none; overscroll-behavior: contain;
       box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
       transform: translateY(20px); opacity: 0;
-      transition: transform 320ms cubic-bezier(0.16, 1, 0.3, 1) 40ms, opacity 240ms var(--steady-ease) 40ms;
+      transition: transform 300ms cubic-bezier(0.16, 1, 0.3, 1) 30ms, opacity 220ms var(--steady-ease) 30ms;
     }
     .picker-backdrop.is-open .picker-sheet { transform: translateY(0); opacity: 1; }
     .sheet-head {
@@ -323,7 +323,7 @@
       </div>
 
       <div class="now-playing" id="nowPlayingCard">
-        <div class="cover-box" id="coverBox">♪</div>
+        <div class="cover-box" id="coverBox"><span class="cover-note">♪</span></div>
         <div class="np-body">
           <div class="badge-row">
             <span class="fmt-tag" id="fmtTag">ГОТОВО</span>
@@ -526,7 +526,7 @@
       if (elasticCleanup) { elasticCleanup(); elasticCleanup = null; }
       el.classList.add("hidden");
       unlockBodyScroll();
-    }, 240);
+    }, 220);
   }
 
   function clearAnimClasses(el) {
@@ -628,7 +628,7 @@
   function selectFromQueue(idx) {
     closeSheet("queueSheet");
     clearTimeout(queueSelectTimer);
-    queueSelectTimer = setTimeout(() => playQueueIndex(idx, true), 90);
+    queueSelectTimer = setTimeout(() => playQueueIndex(idx, true), 250);
   }
 
   async function uploadLocalSongs(fileList) {
@@ -711,7 +711,6 @@
       if (cached) {
         paintMetaToUi(file, cached, ext);
       } else {
-        setCover(null);
         document.getElementById("fmtTag").textContent = ext;
         document.getElementById("sizeTag").textContent = `${(file.size / 1048576).toFixed(1)} МБ`;
         document.getElementById("trackTitle").textContent = file.name.replace(/\.[^.]+$/, "");
@@ -804,21 +803,33 @@
 
   function setCover(blob) {
     const box = document.getElementById("coverBox");
-    if (coverUrl) {
-      const oldCover = coverUrl;
-      setTimeout(() => URL.revokeObjectURL(oldCover), 300);
-      coverUrl = null;
+    if (!blob) {
+      if (coverUrl) {
+        const oldCover = coverUrl;
+        setTimeout(() => URL.revokeObjectURL(oldCover), 300);
+        coverUrl = null;
+      }
+      const oldImg = box.querySelector("img");
+      if (oldImg) oldImg.remove();
+      return;
     }
-    box.innerHTML = "♪";
-    if (!blob) return;
 
     const url = URL.createObjectURL(blob);
+    const oldCover = coverUrl;
     coverUrl = url;
+
     const img = document.createElement("img");
     img.className = "top-cover";
     img.alt = "Обложка";
     img.src = url;
-    img.onerror = () => { box.innerHTML = "♪"; };
+    img.onload = () => {
+      box.querySelectorAll("img").forEach(el => { if (el !== img) el.remove(); });
+      if (oldCover && oldCover !== url) setTimeout(() => URL.revokeObjectURL(oldCover), 300);
+    };
+    img.onerror = () => {
+      img.remove();
+      if (coverUrl === url) coverUrl = null;
+    };
     box.appendChild(img);
   }
 
