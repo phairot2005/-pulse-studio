@@ -318,7 +318,7 @@
 
       <audio id="audioEl" preload="metadata"></audio>
       <div class="seek-wrap">
-        <div class="seek-times"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
+        <div class="seek-times"><span id="curTime">0:00</span><span id="durTime">--:--</span></div>
         <input type="range" class="h-slider" id="seekBar" min="0" max="100" value="0" step="0.1" oninput="onSeek(this.value)" />
       </div>
 
@@ -435,6 +435,7 @@
   let isStepping = false;
   const metaCache = new Map();
   const coverUrlCache = new Map();
+  const durationCache = new Map();
   let audioCtx = null, eqFilters = [], gainNode = null, objUrl = null;
   const audioEl = document.getElementById("audioEl");
 
@@ -641,6 +642,7 @@
       if (!key) continue;
       await saveLocalSong(key, file);
       metaCache.delete(key);
+      durationCache.delete(key);
       const oldUrl = coverUrlCache.get(key);
       if (oldUrl) { URL.revokeObjectURL(oldUrl); coverUrlCache.delete(key); }
       const existsIdx = playlist.findIndex(x => x.key === key);
@@ -699,7 +701,8 @@
       if (token !== playToken) return;
       renderQueueControls();
       document.getElementById("curTime").textContent = "0:00";
-      document.getElementById("durTime").textContent = "0:00";
+      const knownDur = durationCache.get(key);
+      document.getElementById("durTime").textContent = Number.isFinite(knownDur) ? fmt(knownDur) : "--:--";
       document.getElementById("seekBar").value = 0;
 
       const nextUrl = URL.createObjectURL(file);
@@ -1095,7 +1098,12 @@
     if (curIdx >= 0 && curIdx < playlist.length - 1) playQueueIndex(curIdx + 1, true);
     else { audioEl.pause(); audioEl.currentTime = 0; document.getElementById("seekBar").value = 0; document.getElementById("curTime").textContent = "0:00"; setPlayIcon(false); }
   });
-  audioEl.addEventListener("loadedmetadata", () => document.getElementById("durTime").textContent = fmt(audioEl.duration));
+  audioEl.addEventListener("loadedmetadata", () => {
+    if (Number.isFinite(audioEl.duration)) {
+      if (curIdx >= 0 && playlist[curIdx]) durationCache.set(playlist[curIdx].key, audioEl.duration);
+      document.getElementById("durTime").textContent = fmt(audioEl.duration);
+    }
+  });
   audioEl.addEventListener("timeupdate", () => {
     document.getElementById("curTime").textContent = fmt(audioEl.currentTime);
     if (audioEl.duration) document.getElementById("seekBar").value = (audioEl.currentTime/audioEl.duration)*100;
