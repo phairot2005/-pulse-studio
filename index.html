@@ -446,6 +446,14 @@
 
   function clampSub(v) { return Math.max(-18, Math.min(0, Number(v))); }
   function baseFileName(path) { return path ? path.split("/").pop().split("?")[0].toLowerCase() : ""; }
+  function formatTrackNo(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "-";
+    const parts = s.split("/").map(p => p.trim()).filter(Boolean);
+    if (!parts.length) return "-";
+    if (parts.length >= 2) return `${Number(parts[0]) || parts[0]}/${Number(parts[1]) || parts[1]}`;
+    return String(Number(parts[0]) || parts[0]);
+  }
 
   function loadDurationCache() {
     const map = new Map();
@@ -736,7 +744,7 @@
     if ((ext === "M4A" || ext === "MP4") && !meta.title && file.size > 4 * 1024 * 1024) {
       const tailStart = Math.max(0, file.size - 2 * 1024 * 1024);
       const tailMeta = parseMp4Meta(new Uint8Array(await file.slice(tailStart).arrayBuffer()));
-      if (tailMeta.title || tailMeta.artist || tailMeta.coverBlob) meta = tailMeta;
+      if (tailMeta.title || tailMeta.artist || tailMeta.coverBlob) meta = { ...meta, ...tailMeta, trackNo: tailMeta.trackNo || meta.trackNo };
     }
     return meta;
   }
@@ -853,6 +861,7 @@
       ["Название", meta.title || file.name.replace(/\.[^.]+$/, "")],
       ["Исполнитель", meta.artist || "-"],
       ["Альбом", meta.album || "-"],
+      ["Трек в альбоме", meta.trackNo || "-"],
       ["Жанр", meta.genre || "-"],
       ["Год", meta.year || "-"],
       ["Формат / Размер", `${ext} • ${(file.size / 1048576).toFixed(2)} МБ`],
@@ -941,7 +950,7 @@
     return -1;
   }
   function parseId3v2(d) {
-    const out = { title: "", artist: "", album: "", genre: "", year: "", lyrics: "", coverBlob: null };
+    const out = { title: "", artist: "", album: "", trackNo: "-", genre: "", year: "", lyrics: "", coverBlob: null };
     if (d.length < 10 || d[0] !== 0x49 || d[1] !== 0x44 || d[2] !== 0x33) return out;
     const ver = d[3], sz = ((d[6]&0x7f)<<21)|((d[7]&0x7f)<<14)|((d[8]&0x7f)<<7)|(d[9]&0x7f);
     let off = 10, lim = Math.min(d.length, 10 + sz);
@@ -954,6 +963,7 @@
       if (id === "TIT2") out.title = decodeText(body.subarray(1), enc);
       else if (id === "TPE1") out.artist = decodeText(body.subarray(1), enc);
       else if (id === "TALB") out.album = decodeText(body.subarray(1), enc);
+      else if (id === "TRCK") out.trackNo = formatTrackNo(decodeText(body.subarray(1), enc));
       else if (id === "TCON") out.genre = decodeText(body.subarray(1), enc).replace(/^\(\d+\)/, "");
       else if (id === "TYER" || id === "TDRC") out.year = decodeText(body.subarray(1), enc).slice(0, 4);
       else if (id === "USLT" && body.length > 4) {
@@ -972,7 +982,7 @@
   }
 
   function parseMp4Meta(d) {
-    const out = { title: "", artist: "", album: "", genre: "", year: "", lyrics: "", coverBlob: null };
+    const out = { title: "", artist: "", album: "", trackNo: "-", genre: "", year: "", lyrics: "", coverBlob: null };
     const readAtom = (start, end, type) => {
       for (let i = start; i + 8 <= end;) {
         const size = ((d[i]<<24)|(d[i+1]<<16)|(d[i+2]<<8)|d[i+3]) >>> 0;
@@ -999,6 +1009,11 @@
         if (code === "©nam") out.title = utf8.decode(payload).trim();
         else if (code === "©ART") out.artist = utf8.decode(payload).trim();
         else if (code === "©alb") out.album = utf8.decode(payload).trim();
+        else if (code === "trkn" && payload.length >= 4) {
+          const cur = (payload[2] << 8) | payload[3];
+          const tot = payload.length >= 6 ? ((payload[4] << 8) | payload[5]) : 0;
+          if (cur > 0) out.trackNo = tot > 0 ? `${cur}/${tot}` : String(cur);
+        }
         else if (code === "©gen") out.genre = utf8.decode(payload).trim();
         else if (code === "©day") out.year = utf8.decode(payload).trim().slice(0, 4);
         else if (code === "©lyr") out.lyrics = utf8.decode(payload).trim();
