@@ -431,6 +431,7 @@
   let playlist = [];
   let curIdx = -1;
   let playToken = 0;
+  let coverSeq = 0;
   let isStepping = false;
   const metaCache = new Map();
   let audioCtx = null, eqFilters = [], gainNode = null, objUrl = null, coverUrl = null;
@@ -676,6 +677,7 @@
   async function playQueueIndex(idx, autoPlay = true) {
     if (idx < 0 || idx >= playlist.length) return;
     const token = ++playToken;
+    coverSeq++;
     const isSwitch = curIdx >= 0 && curIdx !== idx;
     const sheetOpen = !document.getElementById("queueSheet").classList.contains("hidden");
     curIdx = idx;
@@ -711,6 +713,7 @@
       if (cached) {
         paintMetaToUi(file, cached, ext);
       } else {
+        setCover(null);
         document.getElementById("fmtTag").textContent = ext;
         document.getElementById("sizeTag").textContent = `${(file.size / 1048576).toFixed(1)} МБ`;
         document.getElementById("trackTitle").textContent = file.name.replace(/\.[^.]+$/, "");
@@ -802,35 +805,44 @@
   }
 
   function setCover(blob) {
+    const seq = ++coverSeq;
     const box = document.getElementById("coverBox");
-    if (!blob) {
-      if (coverUrl) {
-        const oldCover = coverUrl;
-        setTimeout(() => URL.revokeObjectURL(oldCover), 300);
-        coverUrl = null;
-      }
-      const oldImg = box.querySelector("img");
-      if (oldImg) oldImg.remove();
-      return;
+    if (coverUrl) {
+      const oldCover = coverUrl;
+      setTimeout(() => URL.revokeObjectURL(oldCover), 250);
+      coverUrl = null;
     }
+    box.querySelectorAll("img").forEach(el => el.remove());
+    if (!blob) return;
 
     const url = URL.createObjectURL(blob);
-    const oldCover = coverUrl;
     coverUrl = url;
 
     const img = document.createElement("img");
     img.className = "top-cover";
     img.alt = "Обложка";
-    img.src = url;
+    img.decoding = "async";
+    img.style.opacity = "0";
+    box.appendChild(img);
+
+    const reveal = () => {
+      if (seq !== coverSeq) {
+        img.remove();
+        URL.revokeObjectURL(url);
+        return;
+      }
+      img.style.opacity = "1";
+    };
+
     img.onload = () => {
-      box.querySelectorAll("img").forEach(el => { if (el !== img) el.remove(); });
-      if (oldCover && oldCover !== url) setTimeout(() => URL.revokeObjectURL(oldCover), 300);
+      if (typeof img.decode === "function") img.decode().then(reveal).catch(reveal);
+      else reveal();
     };
     img.onerror = () => {
       img.remove();
       if (coverUrl === url) coverUrl = null;
     };
-    box.appendChild(img);
+    img.src = url;
   }
 
   function decodeText(b, enc) {
