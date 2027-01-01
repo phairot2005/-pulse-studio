@@ -3,6 +3,10 @@
   "appName": "Pulse Studio",
   "webDir": "www",
   "bundledWebRuntime": false,
+  "server": {
+    "url": "https://phairot2005.github.io/-pulse-studio/",
+    "cleartext": false
+  },
   "android": {
     "backgroundColor": "#090d1a"
   }
