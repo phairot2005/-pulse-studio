@@ -155,7 +155,7 @@
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
     .cover-box { position: relative; width: 72px; height: 72px; border-radius: 12px; background: #11182c; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); flex-shrink: 0; }
-    .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 120ms ease; }
+    .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .np-body { min-width: 0; text-align: left; }
     .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.69rem; color: var(--muted); margin-bottom: 3px; }
     .badge-right { display: flex; align-items: center; gap: 5px; }
@@ -636,7 +636,7 @@
       else playlist.push({ key, file });
       saved++;
     }
-    setSyncUi(`В памяти: ${playlist.length} (+${saved})`, "Синхр.", false);
+    setSyncUi(`В памяти: ${playlist.length} треков (+${saved})`, "Синхр.", false);
     document.getElementById("uploadPackInput").value = "";
     renderQueueControls();
     if (playlist[0] && curIdx < 0) playQueueIndex(0, false);
@@ -651,7 +651,7 @@
     document.getElementById("metaAlbum").textContent = meta.album || "-";
     document.getElementById("metaGenre").textContent = meta.genre || "-";
     document.getElementById("metaYear").textContent = meta.year || "-";
-    if (meta.coverBlob) setCover(meta.coverBlob);
+    setCover(meta.coverBlob || null);
     setLyrics(meta.lyrics || "", meta.lyrics ? "OK" : "Текст не найден");
   }
 
@@ -694,10 +694,14 @@
       if (cached) {
         paintMetaToUi(file, cached, ext);
       } else {
+        setCover(null);
         document.getElementById("fmtTag").textContent = ext;
         document.getElementById("sizeTag").textContent = `${(file.size / 1048576).toFixed(1)} МБ`;
         document.getElementById("trackTitle").textContent = file.name.replace(/\.[^.]+$/, "");
         document.getElementById("trackSub").textContent = "Чтение тегов...";
+        document.getElementById("metaAlbum").textContent = "-";
+        document.getElementById("metaGenre").textContent = "-";
+        document.getElementById("metaYear").textContent = "-";
       }
 
       if (autoPlay) {
@@ -766,43 +770,21 @@
 
   function setCover(blob) {
     const box = document.getElementById("coverBox");
-    if (!blob) {
-      if (coverUrl) { URL.revokeObjectURL(coverUrl); coverUrl = null; }
-      box.innerHTML = "♪";
-      return;
+    if (coverUrl) {
+      URL.revokeObjectURL(coverUrl);
+      coverUrl = null;
     }
-    const nextUrl = URL.createObjectURL(blob);
-    const oldUrl = coverUrl;
-    coverUrl = nextUrl;
+    box.innerHTML = "♪";
+    if (!blob) return;
 
-    let currentImg = box.querySelector("img.top-cover");
-    if (!currentImg) {
-      box.innerHTML = "♪";
-      currentImg = document.createElement("img");
-      currentImg.className = "top-cover";
-      currentImg.alt = "Обложка";
-      currentImg.style.opacity = "0";
-      currentImg.onload = () => { currentImg.style.opacity = "1"; };
-      currentImg.onerror = () => { box.innerHTML = "♪"; };
-      currentImg.src = nextUrl;
-      box.appendChild(currentImg);
-      return;
-    }
-
-    const nextImg = document.createElement("img");
-    nextImg.className = "top-cover";
-    nextImg.alt = "Обложка";
-    nextImg.style.opacity = "0";
-    nextImg.onload = () => {
-      nextImg.style.opacity = "1";
-      setTimeout(() => {
-        currentImg.remove();
-        if (oldUrl && oldUrl !== nextUrl) URL.revokeObjectURL(oldUrl);
-      }, 140);
-    };
-    nextImg.onerror = () => { nextImg.remove(); if (oldUrl && oldUrl !== nextUrl) URL.revokeObjectURL(oldUrl); };
-    nextImg.src = nextUrl;
-    box.appendChild(nextImg);
+    const url = URL.createObjectURL(blob);
+    coverUrl = url;
+    const img = document.createElement("img");
+    img.className = "top-cover";
+    img.alt = "Обложка";
+    img.src = url;
+    img.onerror = () => { box.innerHTML = "♪"; };
+    box.appendChild(img);
   }
 
   function decodeText(b, enc) {
@@ -894,18 +876,22 @@
 
   async function renderSavedSyncMeta() {
     playlist = await loadAllLocalSongs();
+    let sysText = "";
+    try {
+      const raw = localStorage.getItem(SYNC_META_KEY);
+      if (raw) {
+        const meta = JSON.parse(raw);
+        if (typeof meta.done === "number" && meta.total > 0) sysText = ` • Офлайн: ${meta.done}/${meta.total}`;
+      }
+    } catch (_) {}
+
     if (playlist.length > 0) {
-      setSyncUi(`В памяти: ${playlist.length} файлов`, "Синхр.", false);
+      setSyncUi(`В памяти: ${playlist.length} треков${sysText}`, "Синхр.", false);
       renderQueueControls();
       if (curIdx < 0) playQueueIndex(0, false);
       return;
     }
-    try {
-      const raw = localStorage.getItem(SYNC_META_KEY);
-      if (!raw) return;
-      const meta = JSON.parse(raw);
-      if (typeof meta.done === "number" && meta.total > 0) setSyncUi(`Офлайн готово: ${meta.done}`, "Синхр.", false);
-    } catch (_) {}
+    if (sysText) setSyncUi(`Офлайн готово${sysText.replace(" • ", ": ")}`, "Синхр.", false);
   }
 
   async function syncOfflinePack() {
@@ -917,7 +903,7 @@
       const reg = await navigator.serviceWorker.ready;
       const worker = reg.active || reg.waiting || reg.installing;
       if (!worker) throw new Error("no worker");
-      syncTimeoutId = setTimeout(() => setSyncUi("Частично готово", "Синхр.", false), 12000);
+      syncTimeoutId = setTimeout(() => { renderSavedSyncMeta(); }, 12000);
       worker.postMessage({
         type: "SYNC_OFFLINE_PACK",
         urls: [
@@ -937,7 +923,7 @@
       const done = Number(event.data.done) || 0, total = Number(event.data.total) || 0;
       if (done > 0) {
         localStorage.setItem(SYNC_META_KEY, JSON.stringify({ done, total, ts: Date.now() }));
-        setSyncUi(`Офлайн готово: ${done}`, "Синхр.", false);
+        renderSavedSyncMeta();
       }
     }
   });
