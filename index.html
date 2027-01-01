@@ -84,7 +84,6 @@
     }
     .hidden { display: none !important; }
 
-    /* Player centered balance (compact, no stretching) */
     #tab-player { display: flex; flex-direction: column; align-items: center; }
     #tab-player > * { width: 100%; max-width: 560px; }
 
@@ -167,7 +166,6 @@
     .meta-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .meta-item b { color: var(--text); font-weight: 700; }
 
-    /* Fixed bottom transport dock (never blinks when switching tabs) */
     .transport {
       width: 100%; display: flex; align-items: center; justify-content: center; gap: 20px;
       padding: 6px 0 4px; flex-shrink: 0;
@@ -908,7 +906,16 @@
       const worker = reg.active || reg.waiting || reg.installing;
       if (!worker) throw new Error("no worker");
       syncTimeoutId = setTimeout(() => setSyncUi("Частично готово", "Синхр.", false), 12000);
-      worker.postMessage({ type: "SYNC_OFFLINE_PACK", urls: ["./", "./index.html", "./manifest.json", "./sw.js"] });
+      worker.postMessage({
+        type: "SYNC_OFFLINE_PACK",
+        urls: [
+          "./",
+          "./index.html",
+          "./manifest.json",
+          "./sw.js",
+          "./1798796771897.png"
+        ]
+      });
     } catch (_) { clearTimeout(syncTimeoutId); setSyncUi("Ошибка синхр.", "Синхр.", false); }
   }
 
