@@ -58,23 +58,31 @@
     .tab:active { transform: scale(0.97); }
     .tab.active { background: var(--card-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 
-    .stage-stack { display: grid; position: relative; align-items: start; overflow-anchor: none; min-width: 0; }
+    .stage-stack {
+      display: grid; position: relative; align-items: start; overflow-anchor: none; min-width: 0;
+      min-height: clamp(410px, 60dvh, 520px);
+    }
     .view-panel {
       grid-area: 1 / 1; width: 100%; min-width: 0;
-      transform-origin: 50% 200px;
+      transform-origin: 50% 180px;
       backface-visibility: hidden; -webkit-backface-visibility: hidden;
       will-change: opacity, transform;
     }
     .view-panel.is-hidden { display: none; }
     .view-panel.is-entering { position: relative; z-index: 2; }
-    .view-panel.anim-in-zoom { animation: zoomIn var(--flow-ms) var(--duo-ease) both; z-index: 2; }
-    .view-panel.anim-in-pull { animation: pullIn var(--flow-ms) var(--duo-ease) both; z-index: 2; }
+    .view-panel.is-leaving { position: relative; z-index: 1; pointer-events: none; animation: fadeOutSoft 170ms var(--steady-ease) both; }
+    .view-panel.anim-in-zoom { animation: zoomIn 210ms var(--duo-ease) both; z-index: 2; }
+    .view-panel.anim-in-pull { animation: pullIn 210ms var(--duo-ease) both; z-index: 2; }
+    @keyframes fadeOutSoft {
+      from { opacity: 1; }
+      to   { opacity: 0; }
+    }
     @keyframes zoomIn {
-      from { opacity: 0; transform: scale(0.97); }
+      from { opacity: 0.15; transform: scale(0.992); }
       to   { opacity: 1; transform: scale(1); }
     }
     @keyframes pullIn {
-      from { opacity: 0; transform: scale(1.01); }
+      from { opacity: 0.15; transform: scale(1.006); }
       to   { opacity: 1; transform: scale(1); }
     }
 
@@ -517,7 +525,7 @@
   }
 
   function clearAnimClasses(el) {
-    el.classList.remove("is-hidden", "is-entering", "anim-in-zoom", "anim-in-pull");
+    el.classList.remove("is-hidden", "is-leaving", "is-entering", "anim-in-zoom", "anim-in-pull");
   }
 
   function switchTab(name) {
@@ -538,18 +546,22 @@
 
     clearAnimClasses(incoming);
     clearAnimClasses(outgoing);
-    outgoing.classList.add("is-hidden");
+    outgoing.classList.add("is-leaving");
     incoming.classList.add("is-entering", goingIn ? "anim-in-zoom" : "anim-in-pull");
 
     const finish = () => {
       clearTimeout(viewTimer);
+      outgoing.removeEventListener("animationend", finish);
       incoming.removeEventListener("animationend", finish);
       activeFinish = null;
+      clearAnimClasses(outgoing);
+      outgoing.classList.add("is-hidden");
       clearAnimClasses(incoming);
     };
     activeFinish = finish;
     incoming.addEventListener("animationend", finish, { once: true });
-    viewTimer = setTimeout(finish, FLOW_MS + 50);
+    outgoing.addEventListener("animationend", finish, { once: true });
+    viewTimer = setTimeout(finish, FLOW_MS + 60);
   }
 
   function openMediaDb() {
