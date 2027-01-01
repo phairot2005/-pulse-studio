@@ -36,6 +36,48 @@ jobs:
           npx cap add android
           npx cap sync android
 
+      - name: Apply Pulse Studio icon to Android resources
+        run: |
+          python3 - <<'EOF'
+          import shutil
+          from pathlib import Path
+
+          src = Path("1798796771897.png")
+          res = Path("android/app/src/main/res")
+          sizes = {
+              "mipmap-mdpi": 48,
+              "mipmap-hdpi": 72,
+              "mipmap-xhdpi": 96,
+              "mipmap-xxhdpi": 144,
+              "mipmap-xxxhdpi": 192,
+          }
+
+          try:
+              from PIL import Image
+              img = Image.open(src).convert("RGBA")
+              # ตัดส่วนกลางเป็นจัตุรัสก่อนย่อ เพื่อลดขอบเกิน
+              w, h = img.size
+              side = min(w, h)
+              left = (w - side) // 2
+              top = (h - side) // 2
+              square = img.crop((left, top, left + side, top + side))
+
+              for folder, px in sizes.items():
+                  d = res / folder
+                  d.mkdir(parents=True, exist_ok=True)
+                  resized = square.resize((px, px), Image.Resampling.LANCZOS)
+                  for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                      resized.save(d / name, format="PNG")
+              print("Applied resized icons with Pillow")
+          except Exception as e:
+              print("Fallback copy:", e)
+              for folder in sizes:
+                  d = res / folder
+                  d.mkdir(parents=True, exist_ok=True)
+                  for name in ("ic_launcher.png", "ic_launcher_round.png", "ic_launcher_foreground.png"):
+                      shutil.copyfile(src, d / name)
+          EOF
+
       - name: Build Debug APK
         run: |
           cd android
