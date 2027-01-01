@@ -705,7 +705,7 @@
     return meta;
   }
 
-  async function playQueueIndex(idx, autoPlay = true) {
+  async function playQueueIndex(idx, autoPlay = true, skipLoadingPlaceholder = false) {
     if (idx < 0 || idx >= playlist.length) return;
     const token = ++playToken;
     const isSwitch = curIdx >= 0 && curIdx !== idx;
@@ -749,7 +749,7 @@
       const cached = metaCache.get(key);
       if (cached) {
         paintMetaToUi(key, file, cached, ext);
-      } else {
+      } else if (!skipLoadingPlaceholder) {
         document.getElementById("fmtTag").textContent = ext;
         document.getElementById("sizeTag").textContent = `${(file.size / 1048576).toFixed(1)} МБ`;
         document.getElementById("trackTitle").textContent = file.name.replace(/\.[^.]+$/, "");
@@ -982,14 +982,25 @@
     playlist = await loadAllLocalSongs();
     if (playlist.length > 0) {
       setSyncUi(`В памяти: ${playlist.length} треков`, "Синхр.", false);
-      renderQueueControls();
       if (curIdx < 0) {
         const saved = loadPlaybackState();
         const foundIdx = saved.key ? playlist.findIndex(x => x.key === saved.key) : -1;
+        const targetIdx = foundIdx >= 0 ? foundIdx : 0;
+        const target = playlist[targetIdx];
         if (foundIdx >= 0 && saved.time > 0) {
           pendingResume = { key: saved.key, time: saved.time };
         }
-        playQueueIndex(foundIdx >= 0 ? foundIdx : 0, false);
+        if (target && !metaCache.has(target.key)) {
+          const ext = (target.file.name.split(".").pop() || "AUDIO").toUpperCase();
+          try {
+            const meta = await extractMeta(target.file, ext);
+            metaCache.set(target.key, meta);
+          } catch (_) {}
+        }
+        renderQueueControls();
+        playQueueIndex(targetIdx, false, true);
+      } else {
+        renderQueueControls();
       }
       return;
     }
