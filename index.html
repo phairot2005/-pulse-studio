@@ -157,7 +157,7 @@
       transition: opacity 130ms var(--steady-ease), transform 130ms var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
     .cover-box { position: relative; width: 76px; height: 76px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); flex-shrink: 0; }
-    .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 2; }
+    .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .np-body { min-width: 0; text-align: left; }
     .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.69rem; color: var(--muted); margin-bottom: 3px; }
     .badge-right { display: flex; align-items: center; gap: 5px; }
@@ -434,7 +434,8 @@
   let coverSeq = 0;
   let isStepping = false;
   const metaCache = new Map();
-  let audioCtx = null, eqFilters = [], gainNode = null, objUrl = null, coverUrl = null;
+  const coverUrlCache = new Map();
+  let audioCtx = null, eqFilters = [], gainNode = null, objUrl = null;
   const audioEl = document.getElementById("audioEl");
 
   function clampSub(v) { return Math.max(-18, Math.min(0, Number(v))); }
@@ -640,6 +641,8 @@
       if (!key) continue;
       await saveLocalSong(key, file);
       metaCache.delete(key);
+      const oldUrl = coverUrlCache.get(key);
+      if (oldUrl) { URL.revokeObjectURL(oldUrl); coverUrlCache.delete(key); }
       const existsIdx = playlist.findIndex(x => x.key === key);
       if (existsIdx >= 0) playlist[existsIdx] = { key, file };
       else playlist.push({ key, file });
@@ -650,7 +653,7 @@
     if (playlist[0] && curIdx < 0) playQueueIndex(0, false);
   }
 
-  function paintMetaToUi(file, meta, ext) {
+  function paintMetaToUi(key, file, meta, ext) {
     const fallbackTitle = file.name.replace(/\.[^.]+$/, "");
     document.getElementById("fmtTag").textContent = ext;
     document.getElementById("sizeTag").textContent = `${(file.size / 1048576).toFixed(1)} МБ`;
@@ -659,7 +662,7 @@
     document.getElementById("metaAlbum").textContent = meta.album || "-";
     document.getElementById("metaGenre").textContent = meta.genre || "-";
     document.getElementById("metaYear").textContent = meta.year || "-";
-    setCover(meta.coverBlob || null);
+    setCover(key, meta.coverBlob || null);
     setLyrics(meta.lyrics || "", meta.lyrics ? "OK" : "Текст не найден");
   }
 
@@ -677,7 +680,6 @@
   async function playQueueIndex(idx, autoPlay = true) {
     if (idx < 0 || idx >= playlist.length) return;
     const token = ++playToken;
-    coverSeq++;
     const isSwitch = curIdx >= 0 && curIdx !== idx;
     const sheetOpen = !document.getElementById("queueSheet").classList.contains("hidden");
     curIdx = idx;
@@ -711,9 +713,8 @@
 
       const cached = metaCache.get(key);
       if (cached) {
-        paintMetaToUi(file, cached, ext);
+        paintMetaToUi(key, file, cached, ext);
       } else {
-        setCover(null);
         document.getElementById("fmtTag").textContent = ext;
         document.getElementById("sizeTag").textContent = `${(file.size / 1048576).toFixed(1)} МБ`;
         document.getElementById("trackTitle").textContent = file.name.replace(/\.[^.]+$/, "");
@@ -741,9 +742,12 @@
           const meta = await extractMeta(file, ext);
           if (token !== playToken) return;
           metaCache.set(key, meta);
-          paintMetaToUi(file, meta, ext);
+          paintMetaToUi(key, file, meta, ext);
         } catch {
-          if (token === playToken) setLyrics("", "Ошибка чтения тегов");
+          if (token === playToken) {
+            setCover(key, null);
+            setLyrics("", "Ошибка чтения тегов");
+          }
         }
       }
     };
@@ -804,43 +808,50 @@
     catch { btn.textContent = "Не удалось"; }
   }
 
-  function setCover(blob) {
+  function setCover(key, blob) {
     const seq = ++coverSeq;
     const box = document.getElementById("coverBox");
-    if (coverUrl) {
-      const oldCover = coverUrl;
-      setTimeout(() => URL.revokeObjectURL(oldCover), 250);
-      coverUrl = null;
-    }
-    box.querySelectorAll("img").forEach(el => el.remove());
-    if (!blob) return;
 
-    const url = URL.createObjectURL(blob);
-    coverUrl = url;
+    if (!blob) {
+      box.querySelectorAll("img").forEach(el => el.remove());
+      return;
+    }
+
+    let url = coverUrlCache.get(key);
+    if (!url) {
+      url = URL.createObjectURL(blob);
+      coverUrlCache.set(key, url);
+    }
+
+    const prevImgs = Array.from(box.querySelectorAll("img"));
+    const existing = prevImgs.find(el => el.getAttribute("src") === url);
+    if (existing) {
+      existing.style.zIndex = "3";
+      prevImgs.forEach(el => { if (el !== existing) el.remove(); });
+      return;
+    }
 
     const img = document.createElement("img");
     img.className = "top-cover";
     img.alt = "Обложка";
     img.decoding = "async";
-    img.style.opacity = "0";
+    img.style.zIndex = "3";
     box.appendChild(img);
 
-    const reveal = () => {
+    const promote = () => {
       if (seq !== coverSeq) {
         img.remove();
-        URL.revokeObjectURL(url);
         return;
       }
-      img.style.opacity = "1";
+      prevImgs.forEach(el => el.remove());
     };
 
     img.onload = () => {
-      if (typeof img.decode === "function") img.decode().then(reveal).catch(reveal);
-      else reveal();
+      if (typeof img.decode === "function") img.decode().then(promote).catch(promote);
+      else promote();
     };
     img.onerror = () => {
       img.remove();
-      if (coverUrl === url) coverUrl = null;
     };
     img.src = url;
   }
