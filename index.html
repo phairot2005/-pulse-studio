@@ -671,7 +671,6 @@
     const token = ++playToken;
     const isSwitch = curIdx >= 0 && curIdx !== idx;
     curIdx = idx;
-    renderQueueControls();
 
     const { key, file } = playlist[idx];
     const ext = (file.name.split(".").pop() || "AUDIO").toUpperCase();
@@ -682,6 +681,7 @@
     if (isSwitch) { npCard.classList.add("q-swap"); lyrBox.classList.add("q-swap"); }
 
     const runSwap = async () => {
+      renderQueueControls();
       document.getElementById("curTime").textContent = "0:00";
       document.getElementById("durTime").textContent = "0:00";
       document.getElementById("seekBar").value = 0;
