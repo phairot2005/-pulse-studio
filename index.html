@@ -28,7 +28,7 @@
     .pill { background: var(--card-2); color: var(--text); border: 1px solid var(--line); border-radius: 99px; padding: 6px 11px; font-size: 0.74rem; font-weight: 800; cursor: pointer; }
     .pill.on { border-color: var(--accent-2); color: var(--accent-2); background: rgba(56,189,248,0.12); }
 
-    .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 5px; }
+    .tabs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 5px; }
     .tab { border: none; background: transparent; color: var(--muted); font-weight: 800; font-size: 0.82rem; padding: 9px 6px; border-radius: 12px; cursor: pointer; }
     .tab.active { background: var(--card-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 
@@ -61,7 +61,16 @@
     .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--line); }
     .btn-ok { background: var(--ok); color: #052e16; }
 
-    .now-playing { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 13px; margin-bottom: 10px; display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px; align-items: start; }
+    .lyrics-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 12px 14px; margin-bottom: 12px; }
+    .lyrics-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 0.8rem; font-weight: 800; color: var(--muted); }
+    .lyrics-body { max-height: 220px; overflow-y: auto; font-size: 0.9rem; line-height: 1.68; white-space: pre-wrap; color: var(--text); user-select: text; }
+    .lyrics-empty { color: var(--muted); font-size: 0.82rem; text-align: center; padding: 24px 8px; }
+
+    .seek-times { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
+    input[type="range"].h-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: var(--track); outline: none; cursor: pointer; }
+    input[type="range"].h-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--card); }
+
+    .now-playing { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 13px; margin-top: 12px; display: grid; grid-template-columns: 86px minmax(0, 1fr); gap: 12px; align-items: start; }
     .cover-box { position: relative; width: 86px; height: 86px; border-radius: 14px; background: #11182c; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--muted); flex-shrink: 0; }
     .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity 120ms ease; }
     .np-body { min-width: 0; }
@@ -75,15 +84,6 @@
     .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px; margin-top: 8px; font-size: 0.73rem; color: var(--muted); }
     .meta-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .meta-item b { color: var(--text); font-weight: 700; }
-
-    .mini-lyrics-box { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 11px 13px; margin-bottom: 12px; }
-    .mini-lyrics-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; font-size: 0.76rem; font-weight: 800; color: var(--muted); }
-    .mini-lyrics-body { max-height: 120px; overflow-y: auto; font-size: 0.84rem; line-height: 1.6; white-space: pre-wrap; color: var(--text); user-select: text; }
-    .mini-lyrics-empty { color: var(--muted); font-size: 0.78rem; text-align: center; padding: 10px 4px; }
-
-    .seek-times { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 6px; }
-    input[type="range"].h-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 6px; border-radius: 99px; background: var(--track); outline: none; cursor: pointer; }
-    input[type="range"].h-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--card); }
 
     .transport { width: 100%; display: flex; align-items: center; justify-content: center; gap: 22px; margin-top: 14px; }
     .step-btn { width: 48px; height: 48px; padding: 0; border-radius: 99px; border: 1px solid var(--line); background: var(--card-2); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
@@ -108,10 +108,6 @@
     .band-track { height: 126px; display: flex; align-items: center; justify-content: center; }
     input[type="range"].v-slider { -webkit-appearance: slider-vertical; writing-mode: bt-lr; width: 6px; height: 116px; accent-color: var(--accent-2); cursor: pointer; }
     .band-hz { font-size: 0.68rem; font-weight: 800; color: var(--muted); }
-
-    .lyrics-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
-    .lyrics-area { background: var(--card-2); border: 1px solid var(--line); border-radius: 16px; padding: 16px; min-height: 220px; max-height: 360px; overflow-y: auto; line-height: 1.75; font-size: 0.95rem; white-space: pre-wrap; user-select: text; }
-    .lyrics-empty { color: var(--muted); text-align: center; padding: 48px 12px; font-size: 0.86rem; }
 
     .sheet-backdrop { position: fixed; inset: 0; background: rgba(2, 6, 23, 0.65); display: flex; align-items: flex-end; justify-content: center; padding: 12px; z-index: 50; }
     .sheet { width: 100%; max-width: 620px; background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 16px; max-height: 82dvh; overflow-y: auto; }
@@ -140,7 +136,6 @@
   <div class="tabs">
     <button class="tab active" data-tab="player" onclick="switchTab('player')">Player</button>
     <button class="tab" data-tab="eq" onclick="switchTab('eq')">10B EQ</button>
-    <button class="tab" data-tab="lyrics" onclick="switchTab('lyrics')">Lyrics</button>
   </div>
 
   <section class="card" id="tab-player">
@@ -156,6 +151,21 @@
         <button class="sync-btn" id="syncOfflineBtn" type="button" onclick="syncOfflinePack()">Синхр.</button>
       </div>
     </div>
+
+    <div class="lyrics-box">
+      <div class="lyrics-head">
+        <span>Lyrics</span>
+        <input type="file" id="lyricsInput" accept=".lrc,.txt" class="hidden" onchange="onLyricsFile(event)" />
+        <button class="pill" type="button" style="padding:3px 9px;font-size:0.7rem" onclick="document.getElementById('lyricsInput').click()">+ LRC/TXT</button>
+      </div>
+      <div class="lyrics-body" id="lyricsArea">
+        <div class="lyrics-empty">Текст отсутствует</div>
+      </div>
+    </div>
+
+    <audio id="audioEl" preload="metadata"></audio>
+    <div class="seek-times"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
+    <input type="range" class="h-slider" id="seekBar" min="0" max="100" value="0" step="0.1" oninput="onSeek(this.value)" />
 
     <div class="now-playing">
       <div class="cover-box" id="coverBox">♪</div>
@@ -178,20 +188,6 @@
       </div>
     </div>
 
-    <div class="mini-lyrics-box">
-      <div class="mini-lyrics-head">
-        <span>Lyrics</span>
-        <button class="pill" type="button" style="padding:3px 9px;font-size:0.7rem" onclick="document.getElementById('lyricsInput').click()">+ LRC/TXT</button>
-      </div>
-      <div class="mini-lyrics-body" id="miniLyricsArea">
-        <div class="mini-lyrics-empty">Текст отсутствует</div>
-      </div>
-    </div>
-
-    <audio id="audioEl" preload="metadata"></audio>
-    <div class="seek-times"><span id="curTime">0:00</span><span id="durTime">0:00</span></div>
-    <input type="range" class="h-slider" id="seekBar" min="0" max="100" value="0" step="0.1" oninput="onSeek(this.value)" />
-
     <div class="transport">
       <button class="step-btn" id="prevBtn" onclick="stepTrack(-1)" title="Предыдущий трек" disabled>
         <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
@@ -213,19 +209,6 @@
       <button class="btn btn-ghost" onclick="resetZero()">0 dB</button>
     </div>
     <div class="bands" id="bandsGrid"></div>
-  </section>
-
-  <section class="card hidden" id="tab-lyrics">
-    <div class="lyrics-top">
-      <span style="font-weight:900;font-size:0.95rem">Текст песни</span>
-      <div style="display:flex;align-items:center;gap:8px">
-        <input type="file" id="lyricsInput" accept=".lrc,.txt" class="hidden" onchange="onLyricsFile(event)" />
-        <button class="btn btn-ghost" style="padding:6px 10px;font-size:0.75rem" onclick="document.getElementById('lyricsInput').click()">+ LRC/TXT</button>
-      </div>
-    </div>
-    <div class="lyrics-area" id="lyricsArea">
-      <div class="lyrics-empty">Текст отсутствует — нажмите «+ LRC/TXT»</div>
-    </div>
   </section>
 </div>
 
@@ -744,7 +727,7 @@
 
   function switchTab(name) {
     document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
-    ["player", "eq", "lyrics"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== name));
+    ["player", "eq"].forEach(id => document.getElementById(`tab-${id}`).classList.toggle("hidden", id !== name));
   }
   function applyTheme() {
     const light = state.theme === "light";
@@ -864,9 +847,9 @@
   }
   function setLyrics(txt, src) {
     const clean = (txt || "").trim();
-    const emptyHtml = `<div class="lyrics-empty">${esc(src || "Текст отсутствует")}</div>`;
-    document.getElementById("lyricsArea").innerHTML = clean ? esc(clean) : emptyHtml;
-    document.getElementById("miniLyricsArea").innerHTML = clean ? esc(clean) : '<div class="mini-lyrics-empty">Текст отсутствует</div>';
+    document.getElementById("lyricsArea").innerHTML = clean
+      ? esc(clean)
+      : `<div class="lyrics-empty">${esc(src || "Текст отсутствует")}</div>`;
   }
 
   if ("serviceWorker" in navigator) {
