@@ -404,6 +404,7 @@
   const FLOW_MS = 180;
   const KEY = "pulse_studio_10b_ultra_v1";
   const PLAYBACK_STATE_KEY = "pulse_studio_playback_v1";
+  const DUR_CACHE_KEY = "pulse_studio_durations_v1";
   const SYNC_META_KEY = "pulse_studio_last_sync_v1";
   const MEDIA_DB_NAME = "pulse_studio_media_v1";
   const MEDIA_STORE = "songs";
@@ -439,12 +440,46 @@
   let lastSavedTimeAt = 0;
   const metaCache = new Map();
   const coverUrlCache = new Map();
-  const durationCache = new Map();
+  const durationCache = loadDurationCache();
   let audioCtx = null, eqFilters = [], gainNode = null, objUrl = null;
   const audioEl = document.getElementById("audioEl");
 
   function clampSub(v) { return Math.max(-18, Math.min(0, Number(v))); }
   function baseFileName(path) { return path ? path.split("/").pop().split("?")[0].toLowerCase() : ""; }
+
+  function loadDurationCache() {
+    const map = new Map();
+    try {
+      const raw = JSON.parse(localStorage.getItem(DUR_CACHE_KEY) || "{}");
+      for (const [k, v] of Object.entries(raw)) {
+        const num = Number(v);
+        if (Number.isFinite(num) && num > 0) map.set(k, num);
+      }
+    } catch (_) {}
+    return map;
+  }
+
+  function persistDurationCache() {
+    try {
+      const obj = {};
+      durationCache.forEach((v, k) => {
+        if (Number.isFinite(v) && v > 0) obj[k] = v;
+      });
+      localStorage.setItem(DUR_CACHE_KEY, JSON.stringify(obj));
+    } catch (_) {}
+  }
+
+  function setCachedDuration(key, dur) {
+    if (!key || !Number.isFinite(dur) || dur <= 0) return;
+    durationCache.set(key, dur);
+    persistDurationCache();
+  }
+
+  function removeCachedDuration(key) {
+    if (!key) return;
+    durationCache.delete(key);
+    persistDurationCache();
+  }
 
   function loadPlaybackState() {
     try {
@@ -669,7 +704,7 @@
       if (!key) continue;
       await saveLocalSong(key, file);
       metaCache.delete(key);
-      durationCache.delete(key);
+      removeCachedDuration(key);
       const oldUrl = coverUrlCache.get(key);
       if (oldUrl) { URL.revokeObjectURL(oldUrl); coverUrlCache.delete(key); }
       const existsIdx = playlist.findIndex(x => x.key === key);
@@ -1180,7 +1215,7 @@
     if (Number.isFinite(audioEl.duration)) {
       if (curIdx >= 0 && playlist[curIdx]) {
         const curKey = playlist[curIdx].key;
-        durationCache.set(curKey, audioEl.duration);
+        setCachedDuration(curKey, audioEl.duration);
         if (pendingResume && pendingResume.key === curKey) {
           const target = Math.min(Math.max(0, pendingResume.time), Math.max(0, audioEl.duration - 0.5));
           pendingResume = null;
