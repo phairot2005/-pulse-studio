@@ -1,0 +1,9 @@
+{
+  "appId": "com.phairot.pulsestudio",
+  "appName": "Pulse Studio",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#090d1a"
+  }
+}
