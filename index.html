@@ -59,11 +59,11 @@
     .tab.active { background: var(--card-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line); }
 
     .stage-stack {
-      display: grid; position: relative; align-items: start; overflow-anchor: none; min-width: 0;
-      min-height: clamp(410px, 60dvh, 520px);
+      display: grid; position: relative; align-items: stretch; overflow-anchor: none; min-width: 0;
     }
     .view-panel {
       grid-area: 1 / 1; width: 100%; min-width: 0;
+      min-height: clamp(560px, 68dvh, 650px);
       transform-origin: 50% 180px;
       backface-visibility: hidden; -webkit-backface-visibility: hidden;
       will-change: opacity, transform;
@@ -92,22 +92,22 @@
     }
     .hidden { display: none !important; }
 
-    #tab-player { display: flex; flex-direction: column; align-items: center; }
+    #tab-player { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; }
     #tab-player > * { width: 100%; max-width: 560px; }
 
     .sync-card {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 13px;
-      padding: 8px 11px; margin-bottom: 8px;
-      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 6px;
+      padding: 10px 12px; margin-bottom: 0;
+      display: flex; flex-direction: column; align-items: center; text-align: center; gap: 7px;
       transition: background var(--flow-ms) var(--steady-ease), border-color var(--flow-ms) var(--steady-ease);
     }
     .sync-info { width: 100%; }
-    .sync-title { font-weight: 800; font-size: 0.8rem; line-height: 1.2; }
-    .sync-status { font-size: 0.7rem; color: var(--muted); margin-top: 1px; }
-    .sync-actions { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+    .sync-title { font-weight: 800; font-size: 0.82rem; line-height: 1.2; }
+    .sync-status { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .sync-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
     .sync-btn {
       background: var(--accent-2); color: #082f49; border: none;
-      border-radius: 9px; padding: 6px 10px; font-weight: 900; font-size: 0.74rem;
+      border-radius: 9px; padding: 6px 11px; font-weight: 900; font-size: 0.74rem;
       cursor: pointer; white-space: nowrap;
       transition: transform var(--flow-ms) var(--steady-ease), opacity var(--flow-ms) var(--steady-ease), border-color var(--flow-ms) var(--steady-ease);
     }
@@ -126,23 +126,23 @@
 
     .lyrics-box {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
-      padding: 9px 12px; margin-bottom: 8px;
+      padding: 11px 12px; margin-bottom: 0; flex: 1; display: flex; flex-direction: column;
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
     .lyrics-box.q-swap, .now-playing.q-swap { opacity: 0; transform: scale(0.97); }
     .lyrics-head {
       position: relative; display: flex; align-items: center; justify-content: center;
-      margin-bottom: 5px; min-height: 22px; font-size: 0.76rem; font-weight: 800; color: var(--muted);
+      margin-bottom: 6px; min-height: 22px; font-size: 0.76rem; font-weight: 800; color: var(--muted);
     }
     .lyrics-head .pill { position: absolute; right: 0; }
     .lyrics-body {
-      height: clamp(118px, 21dvh, 178px); overflow-y: auto;
-      padding: 0 8px; text-align: center;
-      font-size: 0.84rem; line-height: 1.52; white-space: pre-wrap; color: var(--text); user-select: text;
+      flex: 1; min-height: clamp(170px, 28dvh, 240px); overflow-y: auto;
+      padding: 4px 8px; text-align: center;
+      font-size: 0.86rem; line-height: 1.56; white-space: pre-wrap; color: var(--text); user-select: text;
     }
-    .lyrics-empty { color: var(--muted); font-size: 0.78rem; text-align: center; padding: 26px 8px; }
+    .lyrics-empty { color: var(--muted); font-size: 0.78rem; text-align: center; padding: 48px 8px; }
 
-    .seek-wrap { margin-bottom: 8px; }
+    .seek-wrap { margin-bottom: 0; }
     .seek-times { display: flex; justify-content: space-between; font-size: 0.7rem; color: var(--muted); font-variant-numeric: tabular-nums; margin-bottom: 4px; padding: 0 2px; }
     input[type="range"].h-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; border-radius: 99px; background: var(--track); outline: none; cursor: pointer; }
     input[type="range"].h-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent-2); border: 2px solid var(--card); transition: transform 140ms var(--duo-ease); }
@@ -150,11 +150,11 @@
 
     .now-playing {
       background: var(--card-2); border: 1px solid var(--line); border-radius: 14px;
-      padding: 10px 11px;
-      display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px; align-items: center;
+      padding: 11px 12px;
+      display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 11px; align-items: center;
       transition: opacity var(--flow-ms) var(--steady-ease), transform var(--flow-ms) var(--steady-ease), background var(--flow-ms) var(--steady-ease);
     }
-    .cover-box { position: relative; width: 72px; height: 72px; border-radius: 12px; background: #11182c; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); flex-shrink: 0; }
+    .cover-box { position: relative; width: 76px; height: 76px; border-radius: 12px; background: #11182c; border: 1px solid var(--line); overflow: hidden; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; color: var(--muted); flex-shrink: 0; }
     .cover-box img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
     .np-body { min-width: 0; text-align: left; }
     .badge-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.69rem; color: var(--muted); margin-bottom: 3px; }
@@ -216,8 +216,8 @@
     @media (min-width: 560px) { .bands { grid-template-columns: repeat(10, 1fr); gap: 6px; } }
     .band { background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 10px 3px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .band-val { font-size: 0.7rem; font-weight: 800; color: var(--accent-2); font-variant-numeric: tabular-nums; }
-    .band-track { height: 126px; display: flex; align-items: center; justify-content: center; }
-    input[type="range"].v-slider { -webkit-appearance: slider-vertical; writing-mode: bt-lr; width: 6px; height: 116px; accent-color: var(--accent-2); cursor: pointer; }
+    .band-track { height: 152px; display: flex; align-items: center; justify-content: center; }
+    input[type="range"].v-slider { -webkit-appearance: slider-vertical; writing-mode: bt-lr; width: 6px; height: 142px; accent-color: var(--accent-2); cursor: pointer; }
     .band-hz { font-size: 0.68rem; font-weight: 800; color: var(--muted); }
 
     .picker-backdrop {
@@ -625,7 +625,6 @@
   async function uploadLocalSongs(fileList) {
     if (!fileList || !fileList.length) return;
     setSyncUi(`Сохранение ${fileList.length} треков...`, "Синхр.", true);
-    let saved = 0;
     for (const file of Array.from(fileList)) {
       const key = baseFileName(file.name);
       if (!key) continue;
@@ -634,9 +633,8 @@
       const existsIdx = playlist.findIndex(x => x.key === key);
       if (existsIdx >= 0) playlist[existsIdx] = { key, file };
       else playlist.push({ key, file });
-      saved++;
     }
-    setSyncUi(`В памяти: ${playlist.length} треков (+${saved})`, "Синхр.", false);
+    setSyncUi(`В памяти: ${playlist.length} треков`, "Синхр.", false);
     document.getElementById("uploadPackInput").value = "";
     renderQueueControls();
     if (playlist[0] && curIdx < 0) playQueueIndex(0, false);
@@ -876,26 +874,17 @@
 
   async function renderSavedSyncMeta() {
     playlist = await loadAllLocalSongs();
-    let sysText = "";
-    try {
-      const raw = localStorage.getItem(SYNC_META_KEY);
-      if (raw) {
-        const meta = JSON.parse(raw);
-        if (typeof meta.done === "number" && meta.total > 0) sysText = ` • Офлайн: ${meta.done}/${meta.total}`;
-      }
-    } catch (_) {}
-
     if (playlist.length > 0) {
-      setSyncUi(`В памяти: ${playlist.length} треков${sysText}`, "Синхр.", false);
+      setSyncUi(`В памяти: ${playlist.length} треков`, "Синхр.", false);
       renderQueueControls();
       if (curIdx < 0) playQueueIndex(0, false);
       return;
     }
-    if (sysText) setSyncUi(`Офлайн готово${sysText.replace(" • ", ": ")}`, "Синхр.", false);
+    setSyncUi("Загрузите треки или синхронизируйте", "Синхр.", false);
   }
 
   async function syncOfflinePack() {
-    if (!("serviceWorker" in navigator)) { setSyncUi("SW не поддерживается", "Синхр.", false); return; }
+    if (!("serviceWorker" in navigator)) { renderSavedSyncMeta(); return; }
     if (!navigator.onLine) { renderSavedSyncMeta(); return; }
     clearTimeout(syncTimeoutId);
     setSyncUi("Синхронизация...", "Идёт...", true);
@@ -903,7 +892,7 @@
       const reg = await navigator.serviceWorker.ready;
       const worker = reg.active || reg.waiting || reg.installing;
       if (!worker) throw new Error("no worker");
-      syncTimeoutId = setTimeout(() => { renderSavedSyncMeta(); }, 12000);
+      syncTimeoutId = setTimeout(() => renderSavedSyncMeta(), 12000);
       worker.postMessage({
         type: "SYNC_OFFLINE_PACK",
         urls: [
@@ -914,17 +903,15 @@
           "./1798796771897.png"
         ]
       });
-    } catch (_) { clearTimeout(syncTimeoutId); setSyncUi("Ошибка синхр.", "Синхр.", false); }
+    } catch (_) { clearTimeout(syncTimeoutId); renderSavedSyncMeta(); }
   }
 
   navigator.serviceWorker?.addEventListener("message", (event) => {
     if (event.data?.type === "SYNC_DONE") {
       clearTimeout(syncTimeoutId);
       const done = Number(event.data.done) || 0, total = Number(event.data.total) || 0;
-      if (done > 0) {
-        localStorage.setItem(SYNC_META_KEY, JSON.stringify({ done, total, ts: Date.now() }));
-        renderSavedSyncMeta();
-      }
+      if (done > 0) localStorage.setItem(SYNC_META_KEY, JSON.stringify({ done, total, ts: Date.now() }));
+      renderSavedSyncMeta();
     }
   });
 
