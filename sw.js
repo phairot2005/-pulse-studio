@@ -1,11 +1,10 @@
-const CACHE_VERSION = "pulse-studio-v2";
+const CACHE_VERSION = "pulse-studio-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./sw.js",
-  "./cover-ru.jpg",
-  "./favicon.ico"
+  "./1798796771897.png"
 ];
 
 self.addEventListener("install", (event) => {
